@@ -218,6 +218,7 @@ final class HistoryStoreTests: XCTestCase {
     }
 
     func testUnreadableHistoryThatCannotBeMovedAsideIsNotOverwritten() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let corrupt = Data("{ not json".utf8)
         try corrupt.write(to: historyFile)
         // An immutable file cannot be renamed; lift the flag once loading has given up on it.
