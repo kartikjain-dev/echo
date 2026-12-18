@@ -106,9 +106,9 @@ xcrun llvm-cov report "$(swift build --show-bin-path)/EchoPackageTests.xctest/Co
 
 These need a manual check on a real Mac: cross-app paste (with Accessibility permission, into an editable field), caret detection, the global shortcut, and the SwiftUI views.
 
-### Continuous integration
+### Checks before merging
 
-`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. Changes that touch only Markdown are skipped. On a `macos-15` runner it builds with warnings treated as errors, runs the tests with coverage (shown in the run summary), and assembles and verifies the ad-hoc-signed `Echo.app`. A Linux job runs `shellcheck` on `build.sh`. Standard GitHub-hosted runners are free for public repositories. Dependabot keeps the pinned actions current.
+Checks run locally, not on GitHub Actions. Before merging, run `swift test -Xswiftc -warnings-as-errors` and `./build.sh --no-install`, then `codesign --verify --strict Echo.app` and `plutil -lint Echo.app/Contents/Info.plist`.
 
 ## Troubleshooting
 
