@@ -66,7 +66,7 @@ History and images are stored in `~/Library/Application Support/Echo`. History i
 
 Echo does not record clipboard content that the source app marks as concealed, transient, or auto-generated ([nspasteboard.org](http://nspasteboard.org) markers, plus a few older app-specific ones such as 1Password's and KeeWeb's). Most password managers set one of these, so their copied passwords are not saved. Apps that copy secrets without the markers are recorded like any other text.
 
-If `history.json` cannot be read (for example, after disk corruption), Echo renames it to `history.unreadable-<timestamp>-<id>.json` and starts with an empty history, rather than overwriting it. If it cannot be renamed, Echo stops saving history for that session instead of writing over it. While any `history.unreadable-*.json` backup is present, images are kept so the history can be recovered by hand; otherwise image files that no clip refers to are deleted at launch.
+If `history.json` cannot be read (for example, after disk corruption), Echo renames it to `history.unreadable-<timestamp>-<id>.json` and starts with an empty history, rather than overwriting it. If it cannot be renamed, Echo stops saving history for that session instead of writing over it, and says so at the top of the history popup. While any `history.unreadable-*.json` backup is present, images are kept so the history can be recovered by hand; otherwise image files that no clip refers to are deleted at launch.
 
 Errors saving history, images, or the shortcut are logged under the `com.kartikjain.echo` subsystem. View them in Console.app, or run:
 

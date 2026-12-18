@@ -122,7 +122,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
         if alert.runModal() == .alertSecondButtonReturn { store.clearAll() }
     }
 
-    @objc private func openPreferences() {
+    @objc func openPreferences() {
         close()
         if preferencesWindowController == nil {
             preferencesWindowController = PreferencesWindowController(recorder: shortcutRecorder, launchAtLogin: launchAtLogin)

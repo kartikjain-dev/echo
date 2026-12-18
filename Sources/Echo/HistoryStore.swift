@@ -15,8 +15,9 @@ final class HistoryStore: ObservableObject {
     /// Decoded thumbnails, so list rows don't re-read PNGs from disk on every render.
     private let imageCache = NSCache<NSString, NSImage>()
     private let log = Logger(subsystem: "com.kartikjain.echo", category: "HistoryStore")
-    /// Set when an unreadable history.json could not be moved aside: saving would destroy it.
-    private var saveBlocked = false
+    /// Set when an unreadable history.json could not be moved aside: saving would destroy it,
+    /// so nothing is saved and the history popup shows this warning.
+    @Published private(set) var saveWarning: String?
 
     init(directory: URL? = nil, maxItems: Int = HistoryStore.defaultMaxItems) {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -131,7 +132,7 @@ final class HistoryStore: ObservableObject {
     }
 
     private func save() {
-        guard !saveBlocked else {
+        guard saveWarning == nil else {
             log.error("Not saving history: the unreadable history.json could not be moved aside")
             return
         }
@@ -168,7 +169,7 @@ final class HistoryStore: ObservableObject {
             try fileManager.moveItem(at: indexFile, to: backup)
             log.error("History was unreadable (\(error.localizedDescription, privacy: .public)); kept it as \(backup.lastPathComponent, privacy: .public)")
         } catch {
-            saveBlocked = true
+            saveWarning = "History isn't being saved: Echo couldn't move aside an unreadable history.json. Clips copied now are lost when you quit. Move or repair history.json in ~/Library/Application Support/Echo, then reopen Echo."
             log.error("History was unreadable and could not be backed up, so it will not be overwritten: \(error.localizedDescription, privacy: .public)")
         }
     }

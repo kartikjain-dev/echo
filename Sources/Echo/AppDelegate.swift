@@ -22,6 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if !hotKeyManager.register(keyCode: HotKeyPreference.keyCode, modifiers: HotKeyPreference.modifiers) {
             shortcutRecorder.errorMessage = "\(shortcutRecorder.displayString) is unavailable, so Echo has no shortcut. Choose another one."
+            // Without a shortcut the error would go unseen until Settings is opened, so open it now.
+            statusBarController.openPreferences()
         }
 
         shortcutRecorder.onChange = { [weak self] keyCode, modifiers in
