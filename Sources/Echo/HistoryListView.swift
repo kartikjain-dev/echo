@@ -58,6 +58,12 @@ struct HistoryListView: View {
                     .help("Echo menu")
                     .accessibilityLabel("Echo menu")
                 }
+                if let warning = store.saveWarning {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack(spacing: EchoStyle.medium) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                         .accessibilityHidden(true)

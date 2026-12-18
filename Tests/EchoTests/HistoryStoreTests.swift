@@ -204,6 +204,7 @@ final class HistoryStoreTests: XCTestCase {
 
         let store = makeStore()
         XCTAssertTrue(store.items.isEmpty)
+        XCTAssertNil(store.saveWarning, "A history that was moved aside saves normally")
         store.addText("after recovery")
 
         let backups = try FileManager.default.contentsOfDirectory(atPath: directory.path)
@@ -225,6 +226,7 @@ final class HistoryStoreTests: XCTestCase {
         try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: historyFile.path)
         let store = makeStore()
         try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: historyFile.path)
+        XCTAssertNotNil(store.saveWarning, "The user is not told that history isn't being saved")
 
         store.addText("after failed recovery")
 
