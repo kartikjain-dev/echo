@@ -224,8 +224,14 @@ final class HistoryStoreTests: XCTestCase {
         try corrupt.write(to: historyFile)
         // An immutable file cannot be renamed; lift the flag once loading has given up on it.
         try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: historyFile.path)
+        // Runs before the folder is removed, so a failure here can't leave an undeletable file behind.
+        let file = historyFile
+        addTeardownBlock { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: file.path) }
         let store = makeStore()
         try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: historyFile.path)
+        let backups = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            .filter { $0.hasPrefix("history.unreadable-") }
+        XCTAssertTrue(backups.isEmpty, "The immutable history was moved aside, so this test checks nothing")
         XCTAssertNotNil(store.saveWarning, "The user is not told that history isn't being saved")
 
         store.addText("after failed recovery")
