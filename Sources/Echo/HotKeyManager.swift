@@ -69,7 +69,9 @@ final class HotKeyManager {
     func update(keyCode: UInt32, modifiers: UInt32) -> Bool {
         let previous = registered
         if register(keyCode: keyCode, modifiers: modifiers) { return true }
-        if let previous { register(keyCode: previous.keyCode, modifiers: previous.modifiers) }
+        if let previous, !register(keyCode: previous.keyCode, modifiers: previous.modifiers) {
+            log.error("Could not restore the previous shortcut either; no shortcut is active")
+        }
         return false
     }
 

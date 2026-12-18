@@ -76,13 +76,15 @@ final class ClipboardMonitorTests: XCTestCase {
         XCTAssertEqual(store.items.map(\.kind), [.image])
     }
 
-    func testOwnPasteTouchesTheChosenClipInsteadOfAddingOne() {
-        store.addText("older")
+    func testOwnPasteTouchesTheChosenClipInsteadOfAddingOne() throws {
+        // An image clip: recording the paste instead of touching would add a second image clip.
+        store.addImage(makeImage())
         store.addText("newer")
         let chosen = store.items[1]
 
         monitor.pendingProgrammaticItem = chosen
-        copy("older")
+        pasteboard.clearContents()
+        pasteboard.setData(try XCTUnwrap(makeImage().tiffRepresentation), forType: .tiff)
         monitor.poll()
 
         XCTAssertNil(monitor.pendingProgrammaticItem)

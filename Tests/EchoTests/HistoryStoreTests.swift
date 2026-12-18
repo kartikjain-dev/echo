@@ -213,6 +213,21 @@ final class HistoryStoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: image.path),
                       "Images of an unreadable history are left for manual recovery")
         XCTAssertEqual(makeStore().items.map(\.text), ["after recovery"])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: image.path),
+                      "Images of an unreadable history survive later launches while its backup exists")
+    }
+
+    func testUnreadableHistoryThatCannotBeMovedAsideIsNotOverwritten() throws {
+        let corrupt = Data("{ not json".utf8)
+        try corrupt.write(to: historyFile)
+        // An immutable file cannot be renamed; lift the flag once loading has given up on it.
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: historyFile.path)
+        let store = makeStore()
+        try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: historyFile.path)
+
+        store.addText("after failed recovery")
+
+        XCTAssertEqual(try Data(contentsOf: historyFile), corrupt, "The unreadable history was overwritten")
     }
 
     func testLoadingRemovesOrphanedImagesButKeepsReferencedAndOtherFiles() throws {

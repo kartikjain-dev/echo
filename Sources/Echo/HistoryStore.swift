@@ -15,6 +15,8 @@ final class HistoryStore: ObservableObject {
     /// Decoded thumbnails, so list rows don't re-read PNGs from disk on every render.
     private let imageCache = NSCache<NSString, NSImage>()
     private let log = Logger(subsystem: "com.kartikjain.echo", category: "HistoryStore")
+    /// Set when an unreadable history.json could not be moved aside: saving would destroy it.
+    private var saveBlocked = false
 
     init(directory: URL? = nil, maxItems: Int = HistoryStore.defaultMaxItems) {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -129,6 +131,10 @@ final class HistoryStore: ObservableObject {
     }
 
     private func save() {
+        guard !saveBlocked else {
+            log.error("Not saving history: the unreadable history.json could not be moved aside")
+            return
+        }
         do {
             let data = try JSONEncoder().encode(items)
             try data.write(to: indexFile, options: .atomic)
@@ -150,18 +156,26 @@ final class HistoryStore: ObservableObject {
             return
         }
         items = decoded.filter(\.isPinned) + decoded.filter { !$0.isPinned }
-        removeOrphanedImages()
+        // Images of an earlier unreadable history are only kept while its backup is still there.
+        if !hasUnreadableHistoryBackup() { removeOrphanedImages() }
     }
 
     private func preserveUnreadableHistory(_ error: Error) {
         let stamp = Int(Date().timeIntervalSince1970)
-        let backup = supportDir.appendingPathComponent("history.unreadable-\(stamp).json")
+        let unique = UUID().uuidString.prefix(8)
+        let backup = supportDir.appendingPathComponent("history.unreadable-\(stamp)-\(unique).json")
         do {
             try fileManager.moveItem(at: indexFile, to: backup)
             log.error("History was unreadable (\(error.localizedDescription, privacy: .public)); kept it as \(backup.lastPathComponent, privacy: .public)")
         } catch {
-            log.error("History was unreadable and could not be backed up: \(error.localizedDescription, privacy: .public)")
+            saveBlocked = true
+            log.error("History was unreadable and could not be backed up, so it will not be overwritten: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private func hasUnreadableHistoryBackup() -> Bool {
+        let files = (try? fileManager.contentsOfDirectory(atPath: supportDir.path)) ?? []
+        return files.contains { $0.hasPrefix("history.unreadable-") }
     }
 
     /// Deletes image files no clip refers to, such as those left by a crash between
