@@ -137,11 +137,7 @@ From here on, code changes plus `./build.sh` will not disturb the permission.
 Use `./build.sh --no-install` to assemble a local app without replacing an installed copy.
 `ECHO_SIGN_IDENTITY` overrides the signing identity.
 
-## Navigation checks
+## Tests
 
-On a Command Line Tools installation without XCTest, run:
-
-```bash
-swiftc Sources/Echo/ClipboardItem.swift Sources/Echo/HistoryViewModel.swift Sources/Echo/HistoryStore.swift Tests/main.swift -o /tmp/echo-navigation-tests
-/tmp/echo-navigation-tests
-```
+Run `swift test`. The suite uses XCTest, which comes with Xcode; on a Command Line Tools-only
+installation, point `DEVELOPER_DIR` at an installed Xcode.
